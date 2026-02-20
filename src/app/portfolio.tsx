@@ -52,9 +52,8 @@ export default function Portfolio() {
                         alirezasnbr@gmail.com
                     </p>
                     <div className="flex justify-center gap-5 mt-5">
-                        <a href="https://github.com/alireza0722" target="_blank" rel="noopener noreferrer" className="text-sm text-[#666] hover:text-[#e0e0e0] transition-colors underline underline-offset-4 decoration-[#333] hover:decoration-[#e0e0e0]">GitHub</a>
+                        <a href="https://github.com/Alireza0772" target="_blank" rel="noopener noreferrer" className="text-sm text-[#666] hover:text-[#e0e0e0] transition-colors underline underline-offset-4 decoration-[#333] hover:decoration-[#e0e0e0]">GitHub</a>
                         <a href="https://linkedin.com/in/alirezasenobari" target="_blank" rel="noopener noreferrer" className="text-sm text-[#666] hover:text-[#e0e0e0] transition-colors underline underline-offset-4 decoration-[#333] hover:decoration-[#e0e0e0]">LinkedIn</a>
-                        <a href="https://alireza0722-github-io.vercel.app" target="_blank" rel="noopener noreferrer" className="text-sm text-[#666] hover:text-[#e0e0e0] transition-colors underline underline-offset-4 decoration-[#333] hover:decoration-[#e0e0e0]">Website</a>
                     </div>
                 </header>
             </FadeIn>
@@ -158,7 +157,7 @@ export default function Portfolio() {
                         <SectionTitle>Education & Languages</SectionTitle>
                         <div className="flex flex-col sm:flex-row sm:gap-16">
                             <div>
-                                <p className="text-[15px] text-[#bbb]">B.Sc. Computer Engineering</p>
+                                <p className="text-[15px] text-[#bbb]">M.Sc. Computer Engineering</p>
                             </div>
                             <div className="mt-3 sm:mt-0">
                                 <p className="text-[15px] text-[#999]">Farsi <span className="text-[#666]">(Native)</span> &middot; English <span className="text-[#666]">(Professional)</span></p>
