@@ -1,46 +1,9 @@
 'use client'
-import React, { useCallback, useState, useEffect, useRef } from 'react';
-import { TypeAnimation } from 'react-type-animation';
-import Particles from "react-particles";
-import type { Container, Engine, ISourceOptions } from "tsparticles-engine";
-import { loadSlim } from "tsparticles-slim";
+import React, { useState, useEffect, useRef } from 'react';
 import { ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 
-// --- SuperpositionText ---
-const SYMBOLS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=~[]{}|;:,.<>?";
-
-const SuperpositionText: React.FC<{ text: string; className?: string }> = ({ text, className }) => {
-    const [display, setDisplay] = useState<string[]>(() => Array.from(text).map(() => ""));
-    useEffect(() => {
-        let frame = 0;
-        let raf: number;
-        const maxFrames = 10;
-        const collapseDelay = 2;
-        function animate() {
-            const next = Array.from(text).map(() => "");
-            let done = true;
-            for (let i = 0; i < text.length; i++) {
-                if (frame < i * collapseDelay + maxFrames) {
-                    next[i] = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
-                    done = false;
-                } else {
-                    next[i] = text[i];
-                }
-            }
-            setDisplay(next);
-            frame++;
-            if (!done) raf = requestAnimationFrame(animate);
-        }
-        raf = requestAnimationFrame(animate);
-        return () => cancelAnimationFrame(raf);
-        // eslint-disable-next-line
-    }, [text]);
-    return (
-        <span className={className} style={{ fontFamily: 'monospace', letterSpacing: '0.12em', display: 'inline-block' }}>
-            {display.map((c, i) => <span key={i}>{c}</span>)}
-        </span>
-    );
-};
+const Background = dynamic(() => import('./background'), { ssr: false });
 
 // --- FadeIn ---
 const FadeIn: React.FC<{ children: ReactNode; delay?: number; className?: string }> = ({ children, delay = 0, className = "" }) => {
@@ -51,7 +14,7 @@ const FadeIn: React.FC<{ children: ReactNode; delay?: number; className?: string
         if (!el) return;
         const observer = new IntersectionObserver(
             ([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect(); } },
-            { threshold: 0.05 }
+            { threshold: 0.08 }
         );
         observer.observe(el);
         return () => observer.disconnect();
@@ -62,7 +25,7 @@ const FadeIn: React.FC<{ children: ReactNode; delay?: number; className?: string
             className={className}
             style={{
                 opacity: visible ? 1 : 0,
-                transform: visible ? 'translateY(0)' : 'translateY(20px)',
+                transform: visible ? 'translateY(0)' : 'translateY(16px)',
                 transition: `opacity 0.5s ease ${delay}ms, transform 0.5s ease ${delay}ms`,
             }}
         >
@@ -71,238 +34,203 @@ const FadeIn: React.FC<{ children: ReactNode; delay?: number; className?: string
     );
 };
 
-const PortfolioRetroEnhanced = () => {
-    const name = "Alireza Senobari";
-    const [currentDate, setCurrentDate] = useState("");
-
-    useEffect(() => { setCurrentDate(new Date().toISOString()); }, []);
-
-    const particlesInit = useCallback(async (engine: Engine) => { await loadSlim(engine); }, []);
-    const particlesLoaded = useCallback(async (_container: Container | undefined) => {}, []);
-
-    const particlesOptions: ISourceOptions = {
-        fpsLimit: 60,
-        particles: {
-            number: { value: 180, density: { enable: true, area: 900 } },
-            color: { value: ["#00ffff", "#00ff00", "#333333"] },
-            shape: { type: ["square", "line"] },
-            opacity: {
-                value: { min: 0.05, max: 0.25 },
-                animation: { enable: true, speed: 0.4, sync: false, minimumValue: 0.05 }
-            },
-            size: { value: { min: 1, max: 2 } },
-            links: { enable: true, distance: 120, color: "#1a3a3a", opacity: 0.12, width: 1 },
-            move: {
-                enable: true, speed: 0.5, direction: "none", random: true,
-                straight: false, outModes: { default: "out" },
-            },
-        },
-        interactivity: {
-            events: { onHover: { enable: true, mode: "bubble" }, onClick: { enable: false }, resize: true },
-            modes: { bubble: { distance: 150, size: 5, duration: 2, opacity: 0.5 } }
-        },
-        detectRetina: true,
-    };
-
-    const SectionTitle = ({ children }: { children: string }) => (
-        <h2 className="text-base md:text-lg font-bold mb-5 text-cyan-400 font-mono uppercase tracking-[0.2em] border-b border-cyan-800/40 pb-3">
-            <span className="text-cyan-600 mr-2">//</span>{children}
-        </h2>
-    );
-
-    const SkillRow = ({ label, value }: { label: string; value: string }) => (
-        <div className="flex items-start gap-3 py-2.5 border-b border-gray-800/30 last:border-0">
-            <span className="text-cyan-500/80 font-mono text-[11px] uppercase tracking-wider w-32 md:w-36 shrink-0 pt-0.5">{label}</span>
-            <span className="text-gray-400 text-[13px] leading-relaxed">{value}</span>
-        </div>
-    );
-
+export default function Portfolio() {
     return (
-        <div className="bg-[#0a0a0c] text-gray-300 font-mono leading-normal min-h-screen relative overflow-x-hidden">
-            <Particles id="tsparticles" init={particlesInit} loaded={particlesLoaded} options={particlesOptions} className="absolute inset-0 z-0" />
-            <div className="absolute inset-0 z-[5] pointer-events-none" style={{
-                backgroundImage: 'linear-gradient(rgba(18,18,18,0) 50%, rgba(0,0,0,0.2) 50%), linear-gradient(90deg, rgba(255,0,0,0.03), rgba(0,255,0,0.015), rgba(0,0,255,0.03))',
-                backgroundSize: '100% 4px, 8px 100%', opacity: 0.2,
-            }} />
+        <div className="min-h-screen bg-[#0f0f0f] text-[#ccc] relative">
+            <Background />
 
-            <div className="max-w-4xl mx-auto px-5 py-10 md:px-10 relative z-10">
+            {/* HEADER */}
+            <FadeIn>
+                <header className="max-w-3xl mx-auto px-6 pt-20 pb-16 text-center relative z-10">
+                    <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-[#f0f0f0]">
+                        Alireza Senobari
+                    </h1>
+                    <p className="mt-3 text-lg text-[#777] font-light">
+                        Software Engineer &middot; Distributed Systems Architect &middot; Full-Stack Developer
+                    </p>
+                    <p className="mt-4 text-sm text-[#555]">
+                        alirezasnbr@gmail.com
+                    </p>
+                    <div className="flex justify-center gap-5 mt-5">
+                        <a href="https://github.com/alireza0722" target="_blank" rel="noopener noreferrer" className="text-sm text-[#666] hover:text-[#e0e0e0] transition-colors underline underline-offset-4 decoration-[#333] hover:decoration-[#e0e0e0]">GitHub</a>
+                        <a href="https://linkedin.com/in/alirezasenobari" target="_blank" rel="noopener noreferrer" className="text-sm text-[#666] hover:text-[#e0e0e0] transition-colors underline underline-offset-4 decoration-[#333] hover:decoration-[#e0e0e0]">LinkedIn</a>
+                        <a href="https://alireza0722-github-io.vercel.app" target="_blank" rel="noopener noreferrer" className="text-sm text-[#666] hover:text-[#e0e0e0] transition-colors underline underline-offset-4 decoration-[#333] hover:decoration-[#e0e0e0]">Website</a>
+                    </div>
+                </header>
+            </FadeIn>
 
-                {/* HEADER */}
-                <FadeIn>
-                    <header className="text-center mb-14 border border-cyan-800/30 bg-black/50 backdrop-blur-sm p-8 md:p-10 relative">
-                        <span className="absolute top-0 left-0 w-2 h-2 bg-cyan-500 animate-pulse" />
-                        <span className="absolute top-0 right-0 w-2 h-2 bg-cyan-500 animate-[pulse_1.5s_ease-in-out_infinite]" />
-                        <span className="absolute bottom-0 left-0 w-2 h-2 bg-cyan-500 animate-[pulse_1.7s_ease-in-out_infinite]" />
-                        <span className="absolute bottom-0 right-0 w-2 h-2 bg-cyan-500 animate-pulse" />
-
-                        <SuperpositionText text={name} className="text-2xl md:text-4xl font-bold text-green-400 uppercase tracking-[0.15em]" />
-                        <div className="text-sm text-cyan-500/70 mt-3 h-6">
-                            <TypeAnimation
-                                sequence={['// Software Engineer', 2500, '// Distributed Systems Architect', 2500, '// Full-Stack Developer', 2500]}
-                                wrapper="span" speed={50} cursor={true} repeat={Infinity}
-                            />
-                        </div>
-                        <div className="mt-4 text-[11px] text-gray-600">
-                            alirezasnbr@gmail.com
-                        </div>
-                    </header>
-                </FadeIn>
+            <div className="max-w-3xl mx-auto px-6 pb-20 relative z-10">
 
                 {/* ABOUT */}
-                <FadeIn delay={100}>
-                    <section className="mb-12">
+                <FadeIn delay={80}>
+                    <section className="mb-16">
                         <SectionTitle>About</SectionTitle>
-                        <p className="text-[13px] text-gray-400 leading-relaxed max-w-3xl">
-                            Computer engineer with <span className="text-cyan-400">10+ years</span> of experience in enterprise software and distributed systems.
-                            Specializing in <span className="text-cyan-400">microservice architecture</span> with .NET and front-end development with React/TypeScript.
-                            Experience building multi-tenant SaaS platforms, event-driven systems, and real-time applications.
-                            Strong foundation in mathematics, physics, and computational geometry.
+                        <p className="text-[15px] text-[#999] leading-[1.8]">
+                            Computer engineer with 10+ years of experience designing enterprise software and distributed systems.
+                            Core expertise in microservice architecture with the .NET ecosystem and front-end development with React and TypeScript.
+                            Hands-on experience building multi-tenant SaaS platforms, event-driven systems, and real-time applications.
+                            Strong foundation in mathematics, physics, and computational geometry applied to solving complex engineering problems.
                         </p>
                     </section>
                 </FadeIn>
 
                 {/* SKILLS */}
-                <FadeIn delay={150}>
-                    <section className="mb-12">
+                <FadeIn>
+                    <section className="mb-16">
                         <SectionTitle>Skills</SectionTitle>
-                        <div className="border border-gray-800/40 bg-gray-950/50 p-5">
-                            <SkillRow label="Languages" value="C# (.NET 10+) · TypeScript · JavaScript · Python · Swift · SQL" />
-                            <SkillRow label="Backend" value="ASP.NET Core · EF Core · .NET Aspire · YARP · RabbitMQ + MassTransit · SignalR · Django · Express.js · WPF · Blazor" />
-                            <SkillRow label="Patterns" value="Microservices · DDD · CQRS · MVVM · Repository · Event-Driven · Multi-Tenant SaaS" />
-                            <SkillRow label="Frontend" value="React 19 · Next.js 15/16 · Vite · Tailwind CSS · Redux Toolkit · Zustand · TanStack Query · Framer Motion · TipTap · Recharts" />
-                            <SkillRow label="Mobile" value="Swift / SwiftUI (iOS, macOS, watchOS) · Metal (GPU) · WPF" />
-                            <SkillRow label="Database" value="PostgreSQL · SQLite · Redis · ElasticSearch · MinIO" />
-                            <SkillRow label="DevOps" value="Docker · Traefik · Serilog + Seq · OpenTelemetry · GitLab CI/CD · Nginx" />
-                            <SkillRow label="AI / ML" value="TensorFlow · PyTorch · scikit-learn · NLP · Classification · Clustering" />
+                        <div className="space-y-4">
+                            <SkillRow label="Languages" value="C# (.NET 10+), TypeScript, JavaScript, Python, Swift, SQL" />
+                            <SkillRow label="Backend" value="ASP.NET Core, Entity Framework Core, .NET Aspire, YARP, RabbitMQ + MassTransit, SignalR, Django, Express.js, Blazor, WPF" />
+                            <SkillRow label="Architecture" value="Microservices, DDD, CQRS, MVVM, Repository Pattern, Event-Driven, Multi-Tenant SaaS" />
+                            <SkillRow label="Frontend" value="React 19, Next.js 15/16, Vite, Tailwind CSS, Redux Toolkit, Zustand, TanStack Query, Framer Motion, TipTap, Recharts" />
+                            <SkillRow label="Mobile" value="Swift / SwiftUI (iOS, macOS, watchOS), Metal (GPU Graphics), WPF" />
+                            <SkillRow label="Data" value="PostgreSQL, SQLite, Redis, ElasticSearch, MinIO (S3)" />
+                            <SkillRow label="DevOps" value="Docker, Traefik, Serilog + Seq, OpenTelemetry, GitLab CI/CD, Nginx" />
+                            <SkillRow label="AI / ML" value="TensorFlow, PyTorch, scikit-learn, NLP, Classification, Clustering" />
                         </div>
                     </section>
                 </FadeIn>
 
                 {/* FEATURED PROJECTS */}
                 <FadeIn>
-                    <section className="mb-12">
+                    <section className="mb-16">
                         <SectionTitle>Featured Projects</SectionTitle>
-                        <div className="space-y-4">
-
-                            {/* Modirjan */}
-                            <div className="border border-gray-800/40 bg-gray-950/50 p-5 hover:border-cyan-800/40 transition-colors duration-300">
-                                <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 mb-2">
-                                    <h3 className="text-sm font-bold text-cyan-300 font-mono">Modirjan — Building Management Platform</h3>
-                                    <span className="text-[10px] text-gray-600 font-mono">Software Architect</span>
-                                </div>
-                                <p className="text-[12px] text-gray-500 mb-3">Distributed multi-tenant platform with 10 microservices for building management and resident services.</p>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {[".NET 10", "ASP.NET Core", "PostgreSQL", "Redis", "RabbitMQ", "MassTransit", "SignalR", "YARP", "React 19", "TypeScript", "Tailwind", "Docker"].map(t => (
-                                        <span key={t} className="text-[10px] px-1.5 py-0.5 border border-cyan-900/40 text-cyan-500/70 font-mono">{t}</span>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Mandegar CRM */}
-                            <div className="border border-gray-800/40 bg-gray-950/50 p-5 hover:border-cyan-800/40 transition-colors duration-300">
-                                <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 mb-2">
-                                    <h3 className="text-sm font-bold text-cyan-300 font-mono">Mandegar CRM — Construction Project Management</h3>
-                                    <span className="text-[10px] text-gray-600 font-mono">Software Architect</span>
-                                </div>
-                                <p className="text-[12px] text-gray-500 mb-3">Multi-tenant SaaS with 8 microservices for construction companies — financial tracking, team management, daily reporting.</p>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {[".NET 10", ".NET Aspire", "PostgreSQL", "RabbitMQ", "MinIO", "React 19", "TypeScript", "Redux Toolkit", "TanStack Query", "Serilog", "Docker"].map(t => (
-                                        <span key={t} className="text-[10px] px-1.5 py-0.5 border border-cyan-900/40 text-cyan-500/70 font-mono">{t}</span>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* PapitalSuite */}
-                            <div className="border border-gray-800/40 bg-gray-950/50 p-5 hover:border-cyan-800/40 transition-colors duration-300">
-                                <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 mb-2">
-                                    <h3 className="text-sm font-bold text-cyan-300 font-mono">PapitalSuite — Textile Design App (macOS)</h3>
-                                    <span className="text-[10px] text-gray-600 font-mono">Lead Developer</span>
-                                </div>
-                                <p className="text-[12px] text-gray-500 mb-3">Professional macOS app for textile pattern design with interactive editors and GPU-accelerated 3D rendering.</p>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {["Swift", "SwiftUI", "Metal", "Combine", "Xcode"].map(t => (
-                                        <span key={t} className="text-[10px] px-1.5 py-0.5 border border-cyan-900/40 text-cyan-500/70 font-mono">{t}</span>
-                                    ))}
-                                </div>
-                            </div>
-
+                        <div className="space-y-8">
+                            <ProjectCard
+                                title="Modirjan"
+                                subtitle="Building Management Platform"
+                                role="Software Architect & Senior Developer"
+                                description="Distributed multi-tenant platform with 10 microservices for building management and resident services. Real-time notifications, role-based access, Jalali calendar, PWA."
+                                technologies={[".NET 10", "ASP.NET Core", "PostgreSQL", "Redis", "RabbitMQ", "MassTransit", "SignalR", "YARP", "React 19", "TypeScript", "Tailwind", "Docker"]}
+                            />
+                            <ProjectCard
+                                title="Mandegar CRM"
+                                subtitle="Construction Project Management"
+                                role="Software Architect & Senior Developer"
+                                description="Multi-tenant SaaS with 8 microservices for construction companies. Financial tracking with VAT calculation, daily reporting, resource management, rich text editing."
+                                technologies={[".NET 10", ".NET Aspire", "PostgreSQL", "RabbitMQ", "MinIO", "React 19", "TypeScript", "Redux Toolkit", "TanStack Query", "Serilog", "Docker"]}
+                            />
+                            <ProjectCard
+                                title="PapitalSuite"
+                                subtitle="Textile Design App (macOS)"
+                                role="Lead Developer"
+                                description="Professional macOS application for textile pattern design with interactive editors and GPU-accelerated 3D rendering via Metal. Optimized for Apple Silicon."
+                                technologies={["Swift", "SwiftUI", "Metal", "Combine", "Xcode"]}
+                            />
                         </div>
+                    </section>
+                </FadeIn>
 
-                        {/* Other projects - compact list */}
-                        <div className="mt-6 border-t border-gray-800/30 pt-4">
-                            <p className="text-[11px] text-gray-600 font-mono uppercase tracking-wider mb-3">Other Projects</p>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
-                                {[
-                                    { name: "Hadi", desc: "Personnel management & surveys", tech: "Django · .NET Aspire · PostgreSQL" },
-                                    { name: "Sourinex Exchange", desc: "Currency rate tracking platform", tech: "Next.js · Express.js · Docker" },
-                                    { name: "react-scheduler-pro", desc: "Open-source React scheduler", tech: "React · TypeScript · pnpm" },
-                                    { name: "Social Crawlers", desc: "Data collection toolset", tech: "Python · Django · ElasticSearch" },
-                                    { name: "Acunetix Engine", desc: "Security scan automation", tech: "Python · REST API" },
-                                    { name: "Sindbad", desc: "iOS/watchOS app with Live Activity", tech: "Swift · SwiftUI · WidgetKit" },
-                                    { name: "cloud-app", desc: "Multi-cloud integration template", tech: ".NET · WPF · Angular" },
-                                ].map(p => (
-                                    <div key={p.name} className="flex items-baseline gap-2 py-1.5 border-b border-gray-900/40">
-                                        <span className="text-cyan-500/60 text-[10px] font-mono shrink-0">&gt;</span>
-                                        <span className="text-[12px] text-gray-400">{p.name}</span>
-                                        <span className="text-[11px] text-gray-600">— {p.desc}</span>
-                                    </div>
-                                ))}
-                            </div>
+                {/* OTHER PROJECTS */}
+                <FadeIn>
+                    <section className="mb-16">
+                        <SectionTitle>Other Projects</SectionTitle>
+                        <div className="space-y-3">
+                            <ProjectRow name="Hadi" desc="Personnel management & survey system" tech="Django, .NET Aspire, PostgreSQL" />
+                            <ProjectRow name="Sourinex Exchange" desc="Currency rate tracking & transaction platform" tech="Next.js, Express.js, Docker, Traefik" />
+                            <ProjectRow name="react-scheduler-pro" desc="Open-source React scheduler with multi-calendar support" tech="React, TypeScript, pnpm, Vite" />
+                            <ProjectRow name="Social & Web Crawlers" desc="Data collection from social networks and app stores" tech="Python, Django, ElasticSearch, asyncio" />
+                            <ProjectRow name="Acunetix Engine" desc="Vulnerability scanner automation" tech="Python, REST API" />
+                            <ProjectRow name="Sindbad" desc="iOS/watchOS app with widgets and Live Activity" tech="Swift, SwiftUI, WidgetKit" />
+                            <ProjectRow name="cloud-app" desc="Multi-cloud integration boilerplate" tech=".NET, WPF, Angular" />
                         </div>
                     </section>
                 </FadeIn>
 
                 {/* SPECIALIZATIONS */}
                 <FadeIn>
-                    <section className="mb-12">
+                    <section className="mb-16">
                         <SectionTitle>Specializations</SectionTitle>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
-                            {[
-                                { title: "Enterprise Microservices", desc: "10+ service distributed systems with .NET Aspire" },
-                                { title: "Multi-Tenant SaaS", desc: "Data isolation and granular role-based access" },
-                                { title: "Event-Driven Architecture", desc: "Async communication with RabbitMQ + MassTransit" },
-                                { title: "Farsi/RTL Support", desc: "Jalali calendar, PWA, full RTL layouts" },
-                                { title: "GPU Graphics", desc: "Metal programming, real-time 3D, Instanced Rendering" },
-                                { title: "Applied ML", desc: "Business analytics, NLP, classification models" },
-                            ].map(s => (
-                                <div key={s.title} className="border-l-2 border-cyan-800/30 pl-4 py-1.5 hover:border-cyan-500/50 transition-colors duration-300">
-                                    <span className="text-[12px] text-cyan-400/80 font-mono">{s.title}</span>
-                                    <p className="text-[11px] text-gray-600 mt-0.5">{s.desc}</p>
-                                </div>
-                            ))}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4">
+                            <SpecItem title="Enterprise Microservices" desc="10+ service systems with .NET Aspire orchestration" />
+                            <SpecItem title="Multi-Tenant SaaS" desc="Data isolation, granular role-based access control" />
+                            <SpecItem title="Event-Driven Architecture" desc="Async messaging with RabbitMQ + MassTransit" />
+                            <SpecItem title="Farsi / RTL Support" desc="Jalali calendar, PWA, full RTL layouts" />
+                            <SpecItem title="GPU Graphics" desc="Metal programming, real-time 3D rendering" />
+                            <SpecItem title="Applied Machine Learning" desc="Business analytics, NLP, classification models" />
                         </div>
                     </section>
                 </FadeIn>
 
-                {/* EDUCATION + LANGUAGES + CONTACT */}
+                {/* EDUCATION */}
                 <FadeIn>
-                    <section className="mb-10 grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="border border-gray-800/40 bg-gray-950/50 p-4">
-                            <p className="text-[10px] text-cyan-600 font-mono uppercase tracking-wider mb-2">Education</p>
-                            <p className="text-[13px] text-gray-400">B.Sc. Computer Engineering</p>
-                        </div>
-                        <div className="border border-gray-800/40 bg-gray-950/50 p-4">
-                            <p className="text-[10px] text-cyan-600 font-mono uppercase tracking-wider mb-2">Languages</p>
-                            <p className="text-[13px] text-gray-400">Farsi (Native) · English (Professional)</p>
-                        </div>
-                        <div className="border border-gray-800/40 bg-gray-950/50 p-4">
-                            <p className="text-[10px] text-cyan-600 font-mono uppercase tracking-wider mb-2">Links</p>
-                            <div className="flex gap-3">
-                                <a href="https://github.com/alireza0722" target="_blank" rel="noopener noreferrer" className="text-[12px] text-gray-500 hover:text-cyan-400 transition-colors">GitHub</a>
-                                <a href="https://linkedin.com/in/alirezasenobari" target="_blank" rel="noopener noreferrer" className="text-[12px] text-gray-500 hover:text-cyan-400 transition-colors">LinkedIn</a>
-                                <a href="https://alireza0722-github-io.vercel.app" target="_blank" rel="noopener noreferrer" className="text-[12px] text-gray-500 hover:text-cyan-400 transition-colors">Website</a>
+                    <section className="mb-16">
+                        <SectionTitle>Education & Languages</SectionTitle>
+                        <div className="flex flex-col sm:flex-row sm:gap-16">
+                            <div>
+                                <p className="text-[15px] text-[#bbb]">B.Sc. Computer Engineering</p>
+                            </div>
+                            <div className="mt-3 sm:mt-0">
+                                <p className="text-[15px] text-[#999]">Farsi <span className="text-[#666]">(Native)</span> &middot; English <span className="text-[#666]">(Professional)</span></p>
                             </div>
                         </div>
                     </section>
                 </FadeIn>
 
                 {/* FOOTER */}
-                <footer className="pt-5 border-t border-gray-800/30 text-center text-[10px] text-gray-700 space-y-0.5">
-                    <p>&gt; {new Date().getFullYear()} {name}</p>
+                <footer className="pt-8 border-t border-[#1e1e1e] text-center">
+                    <p className="text-xs text-[#444]">&copy; {new Date().getFullYear()} Alireza Senobari</p>
                 </footer>
             </div>
         </div>
     );
-};
+}
 
-export default PortfolioRetroEnhanced;
+// --- Components ---
+
+function SectionTitle({ children }: { children: string }) {
+    return (
+        <h2 className="text-xs font-semibold uppercase tracking-[0.15em] text-[#666] mb-5">
+            {children}
+        </h2>
+    );
+}
+
+function SkillRow({ label, value }: { label: string; value: string }) {
+    return (
+        <div className="flex items-start gap-4">
+            <span className="text-xs uppercase tracking-wider text-[#555] w-24 shrink-0 pt-[3px] text-right">{label}</span>
+            <span className="text-[14px] text-[#999] leading-relaxed">{value}</span>
+        </div>
+    );
+}
+
+function ProjectCard({ title, subtitle, role, description, technologies }: {
+    title: string; subtitle: string; role: string; description: string; technologies: string[];
+}) {
+    return (
+        <div className="border border-[#1e1e1e] rounded-lg p-6 hover:border-[#333] transition-colors duration-200 bg-[#161616]">
+            <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-1">
+                <h3 className="text-base font-semibold text-[#e0e0e0]">
+                    {title} <span className="font-normal text-[#666]">&mdash; {subtitle}</span>
+                </h3>
+                <span className="text-[11px] text-[#555] shrink-0">{role}</span>
+            </div>
+            <p className="text-[13px] text-[#888] leading-relaxed mt-2 mb-4">{description}</p>
+            <div className="flex flex-wrap gap-1.5">
+                {technologies.map(t => (
+                    <span key={t} className="text-[11px] px-2 py-0.5 rounded-full bg-[#1a1a1a] text-[#777] border border-[#252525]">{t}</span>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function ProjectRow({ name, desc, tech }: { name: string; desc: string; tech: string }) {
+    return (
+        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 py-2 border-b border-[#1a1a1a] last:border-0">
+            <span className="text-[14px] font-medium text-[#ccc] shrink-0">{name}</span>
+            <span className="text-[13px] text-[#666] flex-1">{desc}</span>
+            <span className="text-[11px] text-[#555] shrink-0">{tech}</span>
+        </div>
+    );
+}
+
+function SpecItem({ title, desc }: { title: string; desc: string }) {
+    return (
+        <div>
+            <p className="text-[14px] font-medium text-[#bbb]">{title}</p>
+            <p className="text-[13px] text-[#666] mt-0.5">{desc}</p>
+        </div>
+    );
+}
